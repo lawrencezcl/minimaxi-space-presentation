@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MiniMaxi Space - ICP Bitcoin DeFi Presentation</title>
+    <style>
+        :root {
+            --text-color: #111111;
+            --secondary-text: #666666;
+            --bg-color: #ffffff;
+            --light-bg: #f8f8f8;
+            --dark-bg: #111111;
+            --border-color: #e0e0e0;
+            --hover-color: #f0f0f0;
+            --active-color: #000000;
+            --shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 1px 4px rgba(0, 0, 0, 0.05), 0 2px 8px rgba(0, 0, 0, 0.05);
+            --btn-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+            --card-radius: 4px;
+            --btn-radius: 4px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+        
+        body {
+            background-color: var(--light-bg);
+            color: var(--text-color);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            background-color: var(--dark-bg);
+            color: white;
+            margin-bottom: 32px;
+            box-shadow: var(--shadow);
+        }
+        
+        header h1 {
+            font-size: 18px;
+            font-weight: 500;
+            letter-spacing: 0.2px;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+        
+        .view-controls {
+            display: flex;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--btn-radius);
+            overflow: hidden;
+        }
+        
+        .view-controls button {
+            background: none;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        
+        .view-controls button.active {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .play-button {
+            background-color: white;
+            color: var(--dark-bg);
+            border: none;
+            padding: 8px 16px;
+            border-radius: var(--btn-radius);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            transition: all 0.2s ease;
+            font-weight: 500;
+            font-size: 13px;
+            box-shadow: var(--btn-shadow);
+        }
+        
+        .play-button:hover {
+            background-color: var(--hover-color);
+            transform: translateY(-1px);
+        }
+        
+        .play-button svg {
+            margin-right: 8px;
+        }
+        
+        .preview-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(480px, 1fr));
+            gap: 24px;
+            margin-top: 24px;
+        }
+        
+        .preview-container.list-view {
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+            align-items: center;
+        }
+        
+        .preview-container.list-view .slide-preview {
+            width: 90vw;
+            max-width: 1280px;
+            height: auto;
+            aspect-ratio: 16 / 9;
+        }
+        
+        .slide-preview {
+            background: var(--bg-color);
+            border-radius: var(--card-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            cursor: pointer;
+            position: relative;
+            border: 1px solid var(--border-color);
+        }
+        
+        .slide-preview:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.08);
+        }
+        
+        .slide-preview.active {
+            border: 1px solid var(--active-color);
+        }
+        
+        .slide-number {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background-color: rgba(0, 0, 0, 0.7);
+            color: white;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+            z-index: 2;
+        }
+        
+        .presentation-mode {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000;
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .presentation-slide {
+            width: 1280px;
+            height: 720px;
+            border: none;
+            transform-origin: center center;
+        }
+        
+        .presentation-slide-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            width: 100%;
+            padding: 20px;
+        }
+        
+        .presentation-controls {
+            height: 48px;
+            background-color: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 24px;
+            padding: 0 24px;
+            position: relative;
+            z-index: 1001;
+        }
+        
+        .presentation-controls button {
+            background-color: transparent;
+            color: white;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+        
+        .presentation-controls button:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .progress-bar {
+            flex: 1;
+            max-width: 400px;
+            height: 2px;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 1px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background-color: white;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .slide-indicators {
+            color: white;
+            font-size: 12px;
+            min-width: 40px;
+            text-align: center;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 1200px) {
+            .preview-container {
+                grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            }
+        }
+        
+        @media (max-width: 900px) {
+            .preview-container {
+                grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>MiniMaxi Space - ICP Bitcoin DeFi Presentation</h1>
+            <div class="controls">
+                <div class="view-controls">
+                    <button id="grid-view-btn">Grid</button>
+                    <button id="list-view-btn" class="active">List</button>
+                </div>
+                <button id="play-button" class="play-button">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                    </svg>
+                    Play Slides
+                </button>
+            </div>
+        </header>
+        
+        <div class="preview-container list-view" id="preview-container">
+            <!-- Slide previews will be dynamically inserted here -->
+        </div>
+    </div>
+    
+    <div class="presentation-mode" id="presentation-mode">
+        <div class="presentation-slide-container">
+            <iframe id="presentation-slide" class="presentation-slide" src="" frameborder="0"></iframe>
+        </div>
+        <div class="presentation-controls">
+            <button id="prev-slide">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+            </button>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <div class="slide-indicators">
+                <span id="current-slide">1</span>/<span id="total-slides">0</span>
+            </div>
+            <button id="next-slide">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const slides = ["slides/slide1.html", "slides/slide2.html", "slides/slide3.html", "slides/slide4.html", "slides/slide5.html", "slides/slide6.html", "slides/slide7.html", "slides/slide8.html"];
+        let currentSlideIndex = 0;
+        let viewMode = 'list';
+        
+        const previewContainer = document.getElementById('preview-container');
+        const presentationMode = document.getElementById('presentation-mode');
+        const presentationSlide = document.getElementById('presentation-slide');
+        const playButton = document.getElementById('play-button');
+        const prevButton = document.getElementById('prev-slide');
+        const nextButton = document.getElementById('next-slide');
+        const progressFill = document.getElementById('progress-fill');
+        const currentSlideElement = document.getElementById('current-slide');
+        const totalSlidesElement = document.getElementById('total-slides');
+        const gridViewBtn = document.getElementById('grid-view-btn');
+        const listViewBtn = document.getElementById('list-view-btn');
+        
+        function initViewer() {
+            totalSlidesElement.textContent = slides.length;
+            generatePreviews();
+            gridViewBtn.addEventListener('click', () => setViewMode('grid'));
+            listViewBtn.addEventListener('click', () => setViewMode('list'));
+        }
+        
+        function generatePreviews() {
+            previewContainer.innerHTML = '';
+            slides.forEach((slide, index) => {
+                const slidePreview = document.createElement('div');
+                slidePreview.className = 'slide-preview';
+                slidePreview.innerHTML = `
+                    <div class="slide-number">${index + 1}</div>
+                    <iframe class="slide-frame" src="${slide}" frameborder="0"></iframe>
+                `;
+                slidePreview.addEventListener('click', () => startPresentation(index));
+                previewContainer.appendChild(slidePreview);
+            });
+        }
+        
+        function setViewMode(mode) {
+            viewMode = mode;
+            if (mode === 'grid') {
+                previewContainer.classList.remove('list-view');
+                gridViewBtn.classList.add('active');
+                listViewBtn.classList.remove('active');
+            } else {
+                previewContainer.classList.add('list-view');
+                gridViewBtn.classList.remove('active');
+                listViewBtn.classList.add('active');
+            }
+        }
+        
+        function startPresentation(index = 0) {
+            currentSlideIndex = index;
+            presentationMode.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+            updateSlide();
+        }
+        
+        function updateSlide() {
+            presentationSlide.src = slides[currentSlideIndex];
+            currentSlideElement.textContent = currentSlideIndex + 1;
+            const progress = ((currentSlideIndex + 1) / slides.length) * 100;
+            progressFill.style.width = `${progress}%`;
+        }
+        
+        function nextSlide() {
+            if (currentSlideIndex < slides.length - 1) {
+                currentSlideIndex++;
+                updateSlide();
+            }
+        }
+        
+        function prevSlide() {
+            if (currentSlideIndex > 0) {
+                currentSlideIndex--;
+                updateSlide();
+            }
+        }
+        
+        playButton.addEventListener('click', () => startPresentation(0));
+        prevButton.addEventListener('click', prevSlide);
+        nextButton.addEventListener('click', nextSlide);
+        
+        document.addEventListener('keydown', (e) => {
+            if (presentationMode.style.display === 'flex') {
+                if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'n') nextSlide();
+                else if (e.key === 'ArrowLeft' || e.key === 'p') prevSlide();
+                else if (e.key === 'Escape') {
+                    presentationMode.style.display = 'none';
+                    document.body.style.overflow = 'auto';
+                }
+            }
+        });
+        
+        window.addEventListener('load', initViewer);
+    </script>
+</body>
+</html>
